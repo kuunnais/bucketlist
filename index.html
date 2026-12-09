@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>나의 버킷리스트 100</title>
+<meta name="description" content="버킷리스트 100개를 한 장의 포스터로 보고, 주제별 3×3 빙고판으로 정리하고, 이룬 항목은 사진과 기록을 남기는 페이지.">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="버킷리스트">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gaegu:wght@400;700&family=Nanum+Pen+Script&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 깨끗하고 귀여운 다이어리 한 장
+   IDEA: 크레용 BUCKET LIST 포스터 + 하늘색 손글씨 제목의 깔끔한 3×3 빙고판
+   PICTURE: 첫 화면은 100칸 포스터, 두 번째는 넘겨보는 빙고판, 세 번째는 사진 카드
+   COLOUR and TYPE: 흰 바탕, 하늘 파랑 #2a9fd8, 연하늘 형광 #cfeaf6, 연노랑 반짝이, 빨간 펜 취소선 / Bagel Fat One + Gaegu + Nanum Pen Script + IBM Plex Sans KR
+   LAYOUT: 반짝이 헤더 → 탭(전체|빙고판|기록) → 각 화면 한 장씩 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#1f2226,#ececee);--sub:light-dark(#8a8f96,#9aa0a8);--line:light-dark(#3a3d42,#5a5f66);--blue:light-dark(#2a9fd8,#6cc4f0);--hl:light-dark(#cfeaf6,rgba(108,196,240,.24));--spark:light-dark(#efeeb0,#57562f);--red:#e2462f;--cy:#6ef3f5;--cyk:#06292b;--hand:"Nanum Pen Script",cursive;--title:"Gaegu",cursive;--ui:"IBM Plex Sans KR",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--ui);overflow-x:clip}
+.wrap{max-width:820px;margin:0 auto;padding:0 max(4vw,16px)}
+button,input,textarea,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hd{position:relative;text-align:center;padding:calc(30px + env(safe-area-inset-top)) 0 8px;overflow:hidden}
+.sp{position:absolute;fill:none;stroke:var(--spark);stroke-width:7;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
+.hd .who{font:700 clamp(22px,6vw,30px)/1 var(--title);margin:0}
+.hd h1{margin:8px 0 0;font:700 clamp(40px,11vw,62px)/1.05 var(--title);color:var(--blue)}
+.hd h1 span{background:var(--hl);padding:0 .18em}
+.meta{margin-top:12px;font-size:13px;color:var(--blue);line-height:1.6}
+.meta b{font-weight:600}
+.hrow{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+.hrow input{width:min(220px,100%);min-height:44px;border:0;border-bottom:1.5px solid var(--line);background:transparent;padding:0 6px;text-align:center;font:700 20px var(--title)}
+.pen{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--blue);background:var(--blue);color:#fff;font-weight:600;white-space:nowrap}
+.mode{font-size:13px;color:var(--sub);margin-top:8px}
+</style>
+<header class="hd">
+  <svg class="sp" style="left:-30px;top:14px;width:120px" viewBox="0 0 120 80" aria-hidden="true"><path d="M5 60 C 30 70 40 20 20 25 C 0 30 40 70 115 22"/></svg>
+  <svg class="sp" style="left:9%;top:90px;width:34px" viewBox="0 0 40 50" aria-hidden="true"><path d="M20 3 C22 20 26 24 37 25 C26 27 22 31 20 47 C18 31 14 27 3 25 C14 24 18 20 20 3Z"/></svg>
+  <svg class="sp" style="right:8%;top:40px;width:30px" viewBox="0 0 40 50" aria-hidden="true"><path d="M20 3 C22 20 26 24 37 25 C26 27 22 31 20 47 C18 31 14 27 3 25 C14 24 18 20 20 3Z"/></svg>
+  <svg class="sp" style="right:4%;top:120px;width:44px" viewBox="0 0 40 50" aria-hidden="true"><path d="M20 3 C22 20 26 24 37 25 C26 27 22 31 20 47 C18 31 14 27 3 25 C14 24 18 20 20 3Z"/></svg>
+  <div class="wrap">
+    <p class="who"><span id="who">나의</span></p>
+    <h1><span>버킷리스트 100</span></h1>
+    <div class="meta">(목표) 100개 모두 이루기<br>(지금) <b id="nAll">0</b>개 적고 · <b id="nDone">0</b>개 성공 · 빙고 <b id="nBingo">0</b>줄</div>
+    <div class="hrow">
+      <input id="nameIn" maxlength="12" placeholder="이름 적기" aria-label="이름" autocomplete="off">
+      <button class="pen" id="share" type="button">공유 링크</button>
+      <button class="pen hide" id="mine" type="button">내 버킷리스트 만들기</button>
+    </div>
+    <div class="mode" id="mode"></div>
+  </div>
+</header>
+
+<style>
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:env(safe-area-inset-top)}
+.tabs .wrap{display:flex;justify-content:center;gap:6px;border-bottom:1px solid var(--hl)}
+.tab{min-height:50px;padding:0 16px;border:0;background:none;font:700 21px var(--title);color:var(--sub);position:relative}
+.tab[aria-pressed=true]{color:var(--blue)}
+.tab[aria-pressed=true]::after{content:"";position:absolute;left:12px;right:12px;bottom:12px;height:10px;background:var(--hl);z-index:-1}
+.tab small{font:12px var(--ui);margin-left:2px}
+</style>
+<nav class="tabs"><div class="wrap">
+  <button class="tab" type="button" data-tab="poster" aria-pressed="true">전체</button>
+  <button class="tab" type="button" data-tab="board" aria-pressed="false">빙고판</button>
+  <button class="tab" type="button" data-tab="rec" aria-pressed="false">기록 <small id="nRec">0</small></button>
+</div></nav>
+
+<style>
+.poster{padding:22px 0 40px}
+.big{display:flex;justify-content:center;flex-wrap:wrap;font:400 clamp(46px,14.5vw,112px)/.95 "Bagel Fat One","Gaegu",sans-serif;-webkit-text-stroke:2px #1f2226;paint-order:stroke fill;letter-spacing:-.01em;margin:0 0 18px}
+.big span{display:inline-block;transform:rotate(var(--t,0deg))}
+.cols{columns:3;column-gap:clamp(10px,2.4vw,24px);font:400 clamp(14px,3.75vw,22px)/1.45 var(--hand)}
+@media(min-width:760px){.cols{font-size:23px}}
+.pi{all:unset;display:block;box-sizing:border-box;width:100%;break-inside:avoid;cursor:pointer;padding:1px 2px;overflow-wrap:anywhere}
+.pi:focus-visible{outline:2px solid var(--blue)}
+.pi.ok .tx{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
+.pi.blank{color:var(--sub);opacity:.55}
+.pi .ck{color:var(--red)}
+.plegend{margin-top:16px;font-size:13px;color:var(--sub);text-align:center}
+</style>
+<section id="pPoster">
+  <div class="wrap poster">
+    <div class="big" aria-label="BUCKET LIST" id="bigT"></div>
+    <div class="cols" id="cols"></div>
+    <p class="plegend" id="plegend">빨간 줄이 그어진 건 이룬 것 · 항목을 누르면 자세히 볼 수 있어요</p>
+  </div>
+</section>
+
+<style>
+.chips{display:flex;gap:6px;overflow-x:auto;padding:16px 2px 4px;scrollbar-width:none}
+.chip{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--hl);background:none;font-size:14px;color:var(--sub);white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(-1*max(4vw,16px))}
+.car::-webkit-scrollbar,.chips::-webkit-scrollbar{display:none}
+.pg{flex:0 0 100%;scroll-snap-align:center;padding:18px max(4vw,16px) 30px;text-align:center}
+.pg h2{margin:0;font:700 clamp(36px,10vw,52px)/1.05 var(--title);color:var(--blue)}
+.pg h2 button{all:unset;cursor:pointer}
+.pmeta{font-size:13px;color:var(--blue);margin-top:10px;line-height:1.6}
+.bg{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:30px 0 20px}
+.hl,.vl{position:absolute;background:var(--line);pointer-events:none}
+.hl{left:0;right:0;height:1.2px}
+.vl{top:-22px;bottom:-22px;width:1.2px}
+.cell{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;min-height:clamp(118px,31vw,168px);padding:12px 8px;cursor:pointer}
+.cell:focus-visible{outline:2px solid var(--blue);outline-offset:-6px}
+.cell .ct{font:500 clamp(13.5px,3.7vw,17px)/1.4 var(--ui);overflow-wrap:anywhere;word-break:keep-all}
+.cell .cs{font:400 clamp(11.5px,3.1vw,14px)/1.45 var(--ui);color:var(--sub);overflow-wrap:anywhere;word-break:keep-all}
+.cell .cn{position:absolute;top:8px;left:10px;font:12px var(--ui);color:var(--sub)}
+.cell.ok::before{content:"";position:absolute;inset:7% 5%;border:2px solid var(--blue);border-radius:50% 46% 52% 44%;transform:rotate(-6deg);opacity:.75}
+.cell.ok .cs{color:var(--blue)}
+.cell.pop::before{animation:draw .55s ease-out}
+@keyframes draw{from{transform:rotate(-40deg) scale(.4);opacity:0}to{transform:rotate(-6deg) scale(1);opacity:.9}}
+.cell.em{color:var(--sub);font:15px var(--ui);opacity:.6}
+.bg svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.bg line{stroke:var(--blue);stroke-width:12;stroke-linecap:round;opacity:.28;vector-effect:non-scaling-stroke}
+.pnav{display:flex;justify-content:center;gap:10px;margin-top:22px}
+.pnav button{min-height:44px;min-width:44px;padding:0 16px;border-radius:999px;border:1px solid var(--hl);background:none;color:var(--blue)}
+.newth{display:grid;place-items:center;min-height:320px}
+.newth button{min-height:56px;padding:0 26px;border-radius:999px;border:2px dashed var(--blue);background:none;color:var(--blue);font:700 22px var(--title)}
+</style>
+<section id="pBoard" class="hide">
+  <div class="wrap">
+    <div class="chips" id="chips"></div>
+    <div class="car" id="car"></div>
+  </div>
+</section>
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:22px 0 40px}
+.tile{all:unset;cursor:pointer;position:relative;aspect-ratio:9/16;background:linear-gradient(160deg,#7cc8ec,#2a7fb0);overflow:hidden}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile .tb{position:absolute;left:6px;right:6px;bottom:8px;font:600 12px/1.7 var(--ui)}
+.tile .tb span{background:var(--cy);color:var(--cyk);padding:1px 5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.tile .td{position:absolute;top:6px;left:6px;font-size:11px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.tile:focus-visible{outline:3px solid var(--blue)}
+.empty{margin:30px 0 50px;padding:40px 18px;text-align:center;font:700 21px/1.5 var(--title);color:var(--sub);border:2px dashed var(--hl);border-radius:16px}
+</style>
+<section id="pRec" class="hide">
+  <div class="wrap"><div class="tiles" id="tiles"></div><div class="empty hide" id="recEmpty"></div></div>
+</section>
+<style>
+.bk{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:12px}
+.bk button,.bk label{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--hl);background:none;color:var(--blue);font-size:14px;display:inline-grid;place-items:center;cursor:pointer}
+.bk input{display:none}
+</style>
+<footer class="wrap" id="foot" style="color:var(--sub);font-size:12.5px;padding-bottom:40px;text-align:center">
+  <div class="bk"><button type="button" id="bkSave">백업 파일 저장</button><label>백업 불러오기<input type="file" id="bkLoad" accept=".json,application/json"></label></div>
+  목록과 사진은 이 기기의 브라우저에 저장돼요. 가끔 ‘백업 파일 저장’을 눌러두면 폰을 바꾸거나 데이터가 지워져도 되살릴 수 있어요.
+</footer>
+
+<style>
+.viewer{position:fixed;inset:0;z-index:30;background:#000;color:#fff}
+.reels{position:absolute;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain}
+.reel{position:relative;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden}
+.ph{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:linear-gradient(160deg,#7cc8ec,#2a7fb0)}
+.ph img{flex:none;width:100%;height:100%;object-fit:cover;scroll-snap-align:start}
+.rl{position:absolute;top:calc(70px + env(safe-area-inset-top));left:16px;max-width:72%;background:#fff;color:#111;border:2px solid #111;padding:10px 16px;font:500 clamp(19px,5.4vw,26px)/1.35 var(--ui);text-align:center;overflow-wrap:anywhere}
+.bot{position:absolute;left:0;right:0;bottom:0;padding:90px 16px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.65))}
+.rb{background:var(--cy);color:var(--cyk);font:600 clamp(20px,5.8vw,28px)/1.55 var(--ui);padding:2px 10px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.vm{margin-top:10px;font-size:14px;color:#e6e6e6}
+.vn{margin:6px 0 0;font-size:15px;line-height:1.5;white-space:pre-wrap;max-height:6em;overflow:auto}
+.vb{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.vb button{min-height:42px;padding:0 14px;border-radius:999px;border:1.5px solid #fff;background:rgba(0,0,0,.25);color:#fff;font-weight:600;font-size:14px}
+.cnt2{position:absolute;top:calc(22px + env(safe-area-inset-top));left:16px;font-size:13px;background:rgba(0,0,0,.45);padding:4px 10px;border-radius:99px}
+.vx{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:22px}
+</style>
+<div class="viewer hide" id="viewer" role="dialog" aria-modal="true" aria-label="기록 보기">
+  <button class="vx" id="vx" type="button" aria-label="닫기">✕</button>
+  <div class="reels" id="reels"></div>
+</div>
+
+<style>
+.dim{position:fixed;inset:0;z-index:40;background:rgba(10,20,30,.42);display:flex;align-items:flex-end;justify-content:center}
+.dlg{background:var(--bg);color:var(--ink);width:min(560px,100%);max-height:92dvh;overflow:auto;border-radius:22px 22px 0 0;padding:22px 18px calc(20px + env(safe-area-inset-bottom));display:grid;gap:12px}
+@media(min-width:620px){.dim{align-items:center}.dlg{border-radius:22px}}
+.dlg h2{margin:0;font:700 26px/1.25 var(--title);color:var(--blue)}
+.dlg h2 small{display:block;font:13px var(--ui);color:var(--sub);margin-bottom:2px}
+.dlg label{display:grid;gap:4px;font-size:14px;color:var(--sub)}
+.dlg input,.dlg textarea,.dlg select{min-height:46px;border:1px solid light-dark(#dfe3e8,#30353b);border-radius:12px;background:light-dark(#f7f9fb,#1b1e22);padding:10px 12px;color:var(--ink)}
+.dlg textarea{min-height:90px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px}
+.strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.th{flex:none;width:84px;aspect-ratio:9/16;border-radius:10px;overflow:hidden;position:relative;background:var(--hl)}
+.th img{width:100%;height:100%;object-fit:cover}
+.th button{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:14px}
+.addph{flex:none;width:84px;aspect-ratio:9/16;border-radius:10px;border:2px dashed var(--blue);display:grid;place-items:center;text-align:center;font-size:13px;color:var(--blue);cursor:pointer;padding:4px}
+.addph input{display:none}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:4px}
+.acts .spc{margin-right:auto}
+.b1{min-height:48px;padding:0 20px;border-radius:12px;border:0;background:var(--blue);color:#fff;font-weight:600;text-decoration:none;display:inline-grid;place-items:center}
+.b2{min-height:48px;padding:0 16px;border-radius:12px;border:1px solid light-dark(#dfe3e8,#30353b);background:none;color:var(--ink)}
+.dng{color:var(--red)}
+.big1{min-height:56px;width:100%;font-size:17px}
+.hint{font-size:13px;color:var(--sub);margin:0}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:999px;display:flex;gap:10px;align-items:center;max-width:calc(100% - 32px);font-size:15px}
+.toast button{border:0;background:var(--cy);color:var(--cyk);border-radius:999px;min-height:36px;padding:0 14px;font-weight:700}
+</style>
+<div class="dim hide" id="dim"><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
+<div class="toast hide" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LKEY="bucket100.items",NKEY="bucket100.name",TKEY="bucket100.themes",MAXP=5,MAXT=12;
+const DEF=["여행","새로운 경험","배움","건강","사람·관계","일·커리어","소소한 행복","큰 꿈"];
+const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const LETTERS=[["B","#e2457a",-2],["U","#f2c419",1.5],["C","#5aa9e6",-1],["K","#e2462f",2],["E","#f39a1e",-1.5],["T","#7cc243",1],["L","#2bb3b1",-2],["I","#3d7fe0",1.5],["S","#2a6fd6",-1],["T","#f2c419",2]];
+let mode="loading",owner=false,items=[],themes=[],who="",tab="poster",popId=null,curPg=0;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+const fmtD=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");return m?`${+m[2]}/${+m[3]}`:""};
+const fmtL=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");return m?`${m[1]}.${+m[2]}.${+m[3]}`:""};
+const sorted=()=>[...items].sort((a,b)=>(a.at||0)-(b.at||0));
+let NUM=new Map();const numOf=id=>NUM.get(id)||0;
+const inTheme=thId=>sorted().filter(x=>x.th===thId).slice(0,9);
+const bingoOf=arr=>LINES.filter(l=>l.every(i=>arr[i]&&arr[i].done));
+const thOf=id=>themes.find(t=>t.id===id);
+const roomTheme=()=>themes.find(t=>items.filter(x=>x.th===t.id).length<9);
+
+/* ---------- 사진 저장소 ---------- */
+let idbP=null;
+function idb(){if(!idbP)idbP=new Promise((res,rej)=>{try{const r=indexedDB.open("bucket100",1);r.onupgradeneeded=()=>r.result.createObjectStore("photos");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return idbP}
+async function pPut(id,blob){const d=await idb();return new Promise((res,rej)=>{const tx=d.transaction("photos","readwrite");tx.objectStore("photos").put(blob,id);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
+async function pGet(id){try{const d=await idb();return await new Promise(res=>{const q=d.transaction("photos").objectStore("photos").get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
+async function pDel(id){try{const d=await idb();d.transaction("photos","readwrite").objectStore("photos").delete(id)}catch(e){}}
+async function pKeys(){try{const d=await idb();return await new Promise(res=>{const q=d.transaction("photos").objectStore("photos").getAllKeys();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])})}catch(e){return[]}}
+const urls={};
+async function pUrl(id){if(urls[id])return urls[id];const b=await pGet(id);return b?(urls[id]=URL.createObjectURL(b)):""}
+function hydrate(root){root.querySelectorAll("img[data-pid]").forEach(async im=>{const u=await pUrl(im.dataset.pid);if(u)im.src=u;else im.remove()})}
+async function shrink(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+    const s=Math.min(1,1440/Math.max(im.naturalWidth,im.naturalHeight));
+    const c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);
+    c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(r,"image/jpeg",.85));
+  }finally{URL.revokeObjectURL(url)}
+}
+
+/* ---------- 공통 ---------- */
+function toast(msg,btn,fn,ms){const t=$("#toast");t.innerHTML=`<span>${esc(msg)}</span>`+(btn?`<button type="button">${esc(btn)}</button>`:"");t.classList.remove("hide");if(btn)t.querySelector("button").onclick=()=>{fn();t.classList.add("hide")};clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.add("hide"),ms||(btn?6000:2600))}
+function save(){try{localStorage.setItem(LKEY,JSON.stringify(items));localStorage.setItem(TKEY,JSON.stringify(themes))}catch(e){toast("저장 공간이 부족해요.")}render()}
+function upsert(it){const i=items.findIndex(x=>x.id===it.id);if(i<0)items.push(it);else items[i]=it;save()}
+function sheet(html){$("#dlg").innerHTML=html;$("#dim").classList.remove("hide");return $("#dlg")}
+function close(){$("#dim").classList.add("hide");$("#dim").style.zIndex=""}
+const thOpts=sel=>themes.map(t=>{const full=items.filter(x=>x.th===t.id).length>=9&&t.id!==sel;return `<option value="${esc(t.id)}" ${t.id===sel?"selected":""} ${full?"disabled":""}>${esc(t.name)}${full?" (꽉 참)":""}</option>`}).join("");
+
+$("#bigT").innerHTML=LETTERS.map(([c,col,r],i)=>`<span style="color:${col};--t:${r}deg${i===5?";margin-right:.18em":""}" aria-hidden="true">${c}</span>`).join("");
+
+/* ---------- 화면 ---------- */
+function render(){
+  const all=sorted();NUM=new Map(all.map((x,i)=>[x.id,i+1]));
+  const n=all.length,d=all.filter(x=>x.done).length;
+  let bingo=0;themes.forEach(t=>bingo+=bingoOf(inTheme(t.id)).length);
+  $("#who").textContent=who?who+"의":"나의";document.title=$("#who").textContent+" 버킷리스트 100";
+  $("#nAll").textContent=n;$("#nDone").textContent=d;$("#nBingo").textContent=bingo;$("#nRec").textContent=d;
+  $("#nameIn").classList.toggle("hide",!owner);$("#share").classList.toggle("hide",!owner);$("#mine").classList.toggle("hide",owner);$("#foot").classList.toggle("hide",!owner);
+  $("#mode").textContent=mode==="view"?"공유받은 버킷리스트예요 · 보기 전용":"";
+  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tab===tab));
+  $("#pPoster").classList.toggle("hide",tab!=="poster");$("#pBoard").classList.toggle("hide",tab!=="board");$("#pRec").classList.toggle("hide",tab!=="rec");
+
+  /* 포스터 */
+  const slots=owner?100:Math.max(n,1);
+  $("#cols").innerHTML=Array.from({length:slots},(_,i)=>{const it=all[i];
+    if(it)return `<button class="pi${it.done?" ok":""}" type="button" data-open="${esc(it.id)}">${i+1}. <span class="tx">${esc(it.t)}</span></button>`;
+    return owner?`<button class="pi blank" type="button" data-addto="">${i+1}. ____________</button>`:""}).join("");
+
+  /* 빙고판 */
+  $("#chips").innerHTML=themes.map((t,k)=>`<button class="chip" type="button" data-pg="${k}" aria-pressed="${k===curPg}">${k+1}. ${esc(t.name)}</button>`).join("")+(owner&&themes.length<MAXT?`<button class="chip" type="button" data-pg="${themes.length}" aria-pressed="${curPg===themes.length}">+ 주제</button>`:"");
+  $("#car").innerHTML=themes.map((th,k)=>{
+    const arr=inTheme(th.id),lines=bingoOf(arr),dn=arr.filter(x=>x.done).length;
+    const cells=Array.from({length:9},(_,i)=>{const it=arr[i];
+      if(it){const sub=it.done?`✓ ${fmtD(it.doneAt)}${it.place?" "+it.place:""}`:(it.sub||"");
+        return `<button class="cell${it.done?" ok":""}${it.id===popId?" pop":""}" type="button" data-open="${esc(it.id)}"><span class="cn">${numOf(it.id)}</span><span class="ct">${esc(it.t)}</span>${sub?`<span class="cs">${esc(sub)}</span>`:""}</button>`}
+      return owner?`<button class="cell em" type="button" data-addto="${esc(th.id)}">+ 적기</button>`:`<span class="cell em"></span>`}).join("");
+    const P=[16.67,50,83.33];
+    const svg=lines.map(l=>{const a=l[0],b=l[2],ax=P[a%3],ay=P[Math.floor(a/3)],bx=P[b%3],by=P[Math.floor(b/3)];const dx=Math.sign(bx-ax)*9,dy=Math.sign(by-ay)*9;return `<line x1="${ax-dx}" y1="${ay-dy}" x2="${bx+dx}" y2="${by+dy}"/>`}).join("");
+    return `<div class="pg" data-k="${k}">
+      <h2>${owner?`<button type="button" data-th="${esc(th.id)}">${esc(th.name)}</button>`:esc(th.name)}</h2>
+      <div class="pmeta">(빙고) ${lines.length}줄 · ${dn}/${arr.length}개 성공<br>(보상) ${th.reward?esc(th.reward):owner?"제목을 눌러 빙고 보상을 정해보세요":"없음"}</div>
+      <div class="bg"><i class="hl" style="top:0"></i><i class="hl" style="top:33.33%"></i><i class="hl" style="top:66.66%"></i><i class="hl" style="top:100%"></i><i class="vl" style="left:33.33%"></i><i class="vl" style="left:66.66%"></i>${cells}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${svg}</svg></div>
+    </div>`}).join("")+(owner&&themes.length<MAXT?`<div class="pg newth" data-k="${themes.length}"><button type="button" id="addTh">+ 새 주제 만들기</button></div>`:"");
+  popId=null;
+  requestAnimationFrame(()=>{const car=$("#car");const pg=car.children[Math.min(curPg,car.children.length-1)];if(pg)car.scrollLeft=pg.offsetLeft-car.offsetLeft});
+
+  /* 기록 */
+  const recs=doneList();
+  $("#tiles").innerHTML=recs.map(it=>`<button class="tile" type="button" data-view="${esc(it.id)}">${(it.photos||[])[0]?`<img data-pid="${esc(it.photos[0])}" alt="">`:""}<span class="td">${esc(fmtL(it.doneAt))}</span><span class="tb"><span>${numOf(it.id)}. ${esc(it.t)}</span></span></button>`).join("");
+  $("#tiles").classList.toggle("hide",!recs.length);
+  $("#recEmpty").textContent=owner?"아직 이룬 항목이 없어요. 항목을 누르고 ‘이뤘어요’를 눌러 사진과 기록을 남겨보세요.":"아직 이룬 항목이 없어요.";
+  $("#recEmpty").classList.toggle("hide",!!recs.length);
+  hydrate($("#tiles"));
+}
+const doneList=()=>items.filter(x=>x.done).sort((a,b)=>(b.doneAt||"").localeCompare(a.doneAt||"")||(b.at-a.at));
+$("#car").addEventListener("scroll",()=>{clearTimeout(window.__cs);window.__cs=setTimeout(()=>{const car=$("#car");const k=Math.round(car.scrollLeft/car.clientWidth);if(k!==curPg){curPg=k;document.querySelectorAll("#chips .chip").forEach(c=>c.setAttribute("aria-pressed",+c.dataset.pg===k))}},80)},{passive:true});
+
+/* ---------- 주제 ---------- */
+function openTheme(id){
+  const th=id?thOf(id):null;const cnt=th?items.filter(x=>x.th===th.id).length:0;
+  sheet(`<h2>${th?"주제 고치기":"새 주제 만들기"}</h2>
+  <label>주제 이름<input id="tN" maxlength="14" placeholder="예: 여행" value="${esc(th?.name||"")}"></label>
+  <label>빙고 보상 (한 줄 완성할 때마다 나에게 줄 선물)<input id="tR" maxlength="30" placeholder="예: 좋아하는 케이크 사 먹기" value="${esc(th?.reward||"")}"></label>
+  <div class="acts">${th?`<button class="b2 dng spc" type="button" id="tD">주제 삭제</button>`:""}<button class="b2" type="button" id="tX">취소</button><button class="b1" type="button" id="tS">저장</button></div>`);
+  $("#tN").focus();
+  $("#tX").onclick=close;
+  $("#tS").onclick=()=>{const name=$("#tN").value.trim();if(!name){$("#tN").focus();return}const reward=$("#tR").value.trim();
+    if(th)Object.assign(th,{name,reward});else{themes.push({id:"t"+uid(),name,reward});curPg=themes.length-1}save();close()};
+  const del=$("#tD");if(del)del.onclick=()=>{if(cnt){toast(`이 주제에 항목이 ${cnt}개 있어요. 먼저 지우거나 다른 주제로 옮겨주세요.`);return}themes=themes.filter(t=>t!==th);curPg=Math.max(0,curPg-1);save();close()};
+}
+
+/* ---------- 항목 추가 ---------- */
+function openAdd(thId){
+  if(items.length>=100){toast("100개를 모두 채웠어요!");return}
+  let th=thId?thOf(thId):roomTheme();
+  if(!th){toast("모든 빙고판이 꽉 찼어요. 새 주제를 먼저 만들어 주세요.");return}
+  sheet(`<h2><small>${items.length+1}번째 버킷리스트</small>새로 적기</h2>
+  <label>버킷리스트<input id="aT" maxlength="40" placeholder="예: 오로라 보러 가기" autocomplete="off"></label>
+  <label>세부 목표 (선택, 빙고판에 작게 표시)<input id="aS2" maxlength="30" placeholder="예: *아이슬란드에서, 겨울에" autocomplete="off"></label>
+  <label>주제 (빙고판)<select id="aTh">${thOpts(th.id)}</select></label>
+  <p class="hint" id="aL"></p>
+  <div class="acts"><button class="b2" type="button" id="aX">닫기</button><button class="b1" type="button" id="aS">적기</button></div>`);
+  const left=()=>9-items.filter(x=>x.th===$("#aTh").value).length;
+  const upd=()=>{$("#aL").textContent=`이 빙고판에 ${left()}칸 남았어요 · 전체 ${items.length}/100`};upd();
+  $("#aTh").onchange=upd;$("#aT").focus();
+  const go=()=>{const t=$("#aT").value.trim();if(!t){$("#aT").focus();return}
+    if(items.length>=100){toast("100개를 모두 채웠어요!");close();return}
+    let tid=$("#aTh").value;if(left()<=0){const r=roomTheme();if(!r){toast("모든 빙고판이 꽉 찼어요.");close();return}tid=r.id}
+    items.push({id:uid(),t,sub:$("#aS2").value.trim(),th:tid,at:Date.now(),done:false,doneAt:"",place:"",cap:"",note:"",photos:[]});save();
+    if(items.length>=100){close();toast("100개 완성!");return}
+    $("#dlg h2 small").textContent=`${items.length+1}번째 버킷리스트`;
+    $("#aT").value="";$("#aS2").value="";
+    if(left()<=0){const r=roomTheme();if(r){$("#aTh").innerHTML=thOpts(r.id)}else{close();toast("모든 빙고판이 꽉 찼어요. 새 주제를 만들어 보세요.");return}}else $("#aTh").innerHTML=thOpts(tid);
+    upd();$("#aT").focus()};
+  $("#aS").onclick=go;$("#aT").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();go()}};
+  $("#aX").onclick=close;
+}
+
+/* ---------- 항목 시트 ---------- */
+function openItem(id){
+  const it=items.find(x=>x.id===id);if(!it)return;
+  if(it.done){openViewer(id);return}
+  const thn=thOf(it.th)?.name||"";
+  if(!owner){sheet(`<h2><small>${esc(thn)} · 도전 중</small>${numOf(id)}. ${esc(it.t)}</h2>${it.sub?`<p class="hint">${esc(it.sub)}</p>`:""}<div class="acts"><button class="b1" type="button" id="sX">닫기</button></div>`);$("#sX").onclick=close;return}
+  sheet(`<h2><small>${esc(thn)} · 도전 중</small>${numOf(id)}. ${esc(it.t)}</h2>
+  <button class="b1 big1" type="button" id="sDo">이뤘어요! 사진이랑 기록 남기기</button>
+  <label>내용<input id="sT" maxlength="40" value="${esc(it.t)}"></label>
+  <label>세부 목표<input id="sS2" maxlength="30" value="${esc(it.sub||"")}"></label>
+  <label>주제<select id="sTh">${thOpts(it.th)}</select></label>
+  <div class="acts"><button class="b2 dng spc" type="button" id="sDel">삭제</button><button class="b2" type="button" id="sX">닫기</button><button class="b1" type="button" id="sS">저장</button></div>`);
+  $("#sDo").onclick=()=>{close();openRec(id)};
+  $("#sX").onclick=close;
+  $("#sS").onclick=()=>{const t=$("#sT").value.trim();if(!t)return;upsert({...it,t,sub:$("#sS2").value.trim(),th:$("#sTh").value});close()};
+  $("#sDel").onclick=()=>{const bak={...it};items=items.filter(x=>x.id!==id);save();close();toast("삭제했어요.","되돌리기",()=>{items.push(bak);save()})};
+}
+
+/* ---------- 기록 남기기 ---------- */
+function openRec(id){
+  const it=items.find(x=>x.id===id);if(!it)return;
+  const orig=[...(it.photos||[])];let photos=[...orig];const added=[];
+  sheet(`<h2><small>${it.done?"기록 고치기":"이뤘어요!"}</small>${numOf(id)}. ${esc(it.t)}</h2>
+  <div><div style="font-size:14px;color:var(--sub);margin-bottom:6px">사진 (최대 ${MAXP}장, 첫 장이 표지)</div><div class="strip" id="strip"></div></div>
+  <label>한 줄 캡션 (사진 위 흰 박스)<input id="rC" maxlength="30" placeholder="예: 치앙마이에서 쿠킹 클래스!" value="${esc(it.cap||"")}"></label>
+  <div class="two"><label>이룬 날<input id="rD" type="date" value="${esc(it.doneAt||today())}"></label><label>어디서·누구와<input id="rP" maxlength="24" placeholder="예: 치앙마이" value="${esc(it.place||"")}"></label></div>
+  <label>기록 (선택)<textarea id="rN" maxlength="600" placeholder="그날의 기분, 기억하고 싶은 것">${esc(it.note||"")}</textarea></label>
+  <div class="acts">${it.done?`<button class="b2 dng spc" type="button" id="rUn">성공 취소</button>`:""}<button class="b2" type="button" id="rX">취소</button><button class="b1" type="button" id="rS">${it.done?"저장":"성공!"}</button></div>`);
+  const strip=()=>{
+    $("#strip").innerHTML=photos.map((p,k)=>`<div class="th"><img data-pid="${esc(p)}" alt="사진 ${k+1}"><button type="button" data-rm="${k}" aria-label="사진 빼기">✕</button></div>`).join("")+(photos.length<MAXP?`<label class="addph">+ 사진<br>추가<input type="file" accept="image/*" multiple id="rF"></label>`:"");
+    hydrate($("#strip"));
+    $("#strip").querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{photos.splice(+b.dataset.rm,1);strip()});
+    const f=$("#rF");if(f)f.onchange=async()=>{
+      const files=[...f.files].slice(0,MAXP-photos.length);if(!files.length)return;
+      toast("사진 정리하는 중…");
+      for(const file of files){try{const b=await shrink(file);const pid="p"+uid();await pPut(pid,b);added.push(pid);photos.push(pid)}catch(e){toast("열 수 없는 사진이 있어요.")}}
+      strip();
+    };
+  };
+  strip();
+  const cleanup=keep=>{for(const p of [...added,...orig])if(!keep.includes(p))pDel(p)};
+  $("#rX").onclick=()=>{cleanup(orig);close()};
+  $("#rS").onclick=()=>{
+    const before=bingoOf(inTheme(it.th)).length;
+    const nu={...it,done:true,doneAt:$("#rD").value||today(),place:$("#rP").value.trim(),cap:$("#rC").value.trim(),note:$("#rN").value.trim(),photos:[...photos]};
+    cleanup(photos);const was=it.done;if(!was)popId=id;upsert(nu);close();
+    const after=bingoOf(inTheme(it.th)).length,th=thOf(it.th);
+    if(after>before)toast(`빙고! ${th.name} ${after}줄 완성${th.reward?" · 보상: "+th.reward:""}`,null,null,5000);
+    else if(!was)toast("성공! 기록 탭에 카드가 생겼어요.");
+    if(!$("#viewer").classList.contains("hide"))openViewer(id);
+  };
+  const un=$("#rUn");if(un)un.onclick=()=>{cleanup(orig);upsert({...it,done:false});close();closeViewer()};
+}
+
+/* ---------- 릴스 뷰어 ---------- */
+function openViewer(id){
+  const recs=doneList();if(!recs.length)return;
+  $("#reels").innerHTML=recs.map(it=>{const ps=it.photos||[];const meta=[fmtL(it.doneAt),it.place,thOf(it.th)?.name].filter(Boolean).join(" · ");
+    return `<article class="reel" id="r-${esc(it.id)}">
+    <div class="ph">${ps.map(p=>`<img data-pid="${esc(p)}" alt="">`).join("")}</div>
+    ${ps.length>1?`<span class="cnt2">사진 ${ps.length}장 · 옆으로 넘기기</span>`:""}
+    ${it.cap?`<div class="rl">${esc(it.cap)}</div>`:""}
+    <div class="bot"><span class="rb">${numOf(it.id)}. ${esc(it.t)}</span>
+      ${meta?`<div class="vm">${esc(meta)}</div>`:""}${it.note?`<p class="vn">${esc(it.note)}</p>`:""}
+      <div class="vb">${owner?`<button type="button" data-redit="${esc(it.id)}">기록 고치기</button>`:""}<button type="button" data-img="${esc(it.id)}">이미지로 저장</button></div></div></article>`}).join("");
+  $("#viewer").classList.remove("hide");document.body.style.overflow="hidden";
+  hydrate($("#reels"));
+  const el=document.getElementById("r-"+id);if(el)$("#reels").scrollTop=el.offsetTop;
+}
+function closeViewer(){$("#viewer").classList.add("hide");document.body.style.overflow=""}
+
+/* ---------- 카드 이미지 ---------- */
+function wrapT(g,t,max,lim){
+  const out=[];let line="";
+  for(const w of t.split(/\s+/).filter(Boolean)){
+    const tt=line?line+" "+w:w;
+    if(g.measureText(tt).width<=max){line=tt;continue}
+    if(line)out.push(line);
+    if(g.measureText(w).width<=max){line=w;continue}
+    line="";for(const ch of [...w]){if(g.measureText(line+ch).width>max&&line){out.push(line);line=ch}else line+=ch}
+  }
+  if(line)out.push(line);return out.slice(0,lim);
+}
+async function cardImage(it){
+  try{await document.fonts.load('600 60px "IBM Plex Sans KR"');await document.fonts.ready}catch(e){}
+  const W=1080,H=1920,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
+  const F='"IBM Plex Sans KR",sans-serif';
+  const pid=(it.photos||[])[0];let drew=false;
+  if(pid){try{const u=await pUrl(pid);if(u){const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u});const s=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;g.drawImage(im,(W-w)/2,(H-h)/2,w,h);drew=true}}catch(e){}}
+  if(!drew){const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,"#7cc8ec");gr.addColorStop(1,"#2a7fb0");g.fillStyle=gr;g.fillRect(0,0,W,H)}
+  const sh=g.createLinearGradient(0,H-760,0,H);sh.addColorStop(0,"rgba(0,0,0,0)");sh.addColorStop(1,"rgba(0,0,0,.6)");g.fillStyle=sh;g.fillRect(0,H-760,W,760);
+  g.textBaseline="middle";
+  if(it.cap){g.font=`500 60px ${F}`;const ls=wrapT(g,it.cap,800,3),lh=82;const bw=Math.max(...ls.map(l=>g.measureText(l).width))+90,bh=ls.length*lh+56,x=80,y=230;
+    g.fillStyle="#fff";g.fillRect(x,y,bw,bh);g.lineWidth=6;g.strokeStyle="#111";g.strokeRect(x,y,bw,bh);g.fillStyle="#111";g.textAlign="center";ls.forEach((l,k)=>g.fillText(l,x+bw/2,y+28+lh/2+k*lh));g.textAlign="left"}
+  g.font=`600 66px ${F}`;const bl=wrapT(g,`${numOf(it.id)}. ${it.t}`,W-220,3),blh=100;
+  const meta=[fmtL(it.doneAt),it.place].filter(Boolean).join(" · ");
+  const y0=H-(meta?330:260)-(bl.length-1)*blh;
+  bl.forEach((l,k)=>{const w=g.measureText(l).width;g.fillStyle="#6ef3f5";g.fillRect(70,y0+k*blh,w+64,blh-8);g.fillStyle="#06292b";g.fillText(l,102,y0+k*blh+(blh-8)/2+2)});
+  if(meta){g.font=`500 42px ${F}`;g.fillStyle="#fff";g.fillText(meta,80,y0+bl.length*blh+40)}
+  return c.toDataURL("image/jpeg",.9);
+}
+async function showCard(id){
+  const it=items.find(x=>x.id===id);if(!it)return;toast("이미지 만드는 중…");
+  const data=await cardImage(it);
+  sheet(`<h2>카드 이미지</h2><img src="${data}" alt="카드 이미지" style="width:100%;display:block;border-radius:12px">
+  <p class="hint">저장 버튼이 안 되면 이미지를 길게 눌러 ‘사진에 저장’을 고르세요.</p>
+  <div class="acts"><button class="b2" type="button" id="cX">닫기</button><a class="b1" download="bucket-${numOf(id)}.jpg" href="${data}">저장하기</a></div>`);
+  $("#dim").style.zIndex=50;$("#cX").onclick=close;
+}
+
+/* ---------- 이벤트 ---------- */
+$("#nameIn").addEventListener("input",e=>{who=e.target.value.trim();try{localStorage.setItem(NKEY,who)}catch(_){}render()});
+$("#dim").addEventListener("click",e=>{if(e.target.id==="dim")close()});
+$("#vx").addEventListener("click",closeViewer);
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("#dim").classList.contains("hide"))close();else closeViewer()});
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const ds=b.dataset;
+  if(ds.tab){tab=ds.tab;render();scrollTo({top:0})}
+  else if(ds.pg!==undefined){curPg=+ds.pg;const pg=$("#car").children[curPg];if(pg)pg.scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"});document.querySelectorAll("#chips .chip").forEach(c=>c.setAttribute("aria-pressed",c===b))}
+  else if(ds.open)openItem(ds.open);
+  else if(ds.addto!==undefined&&owner)openAdd(ds.addto||null);
+  else if(ds.th&&owner)openTheme(ds.th);
+  else if(b.id==="addTh"&&owner)openTheme(null);
+  else if(ds.view)openViewer(ds.view);
+  else if(ds.redit&&owner)openRec(ds.redit);
+  else if(ds.img)showCard(ds.img);
+});
+
+/* ---------- 공유 링크 ---------- */
+function shareUrl(){
+  const idx=new Map(themes.map((t,k)=>[t.id,k]));
+  const pack={v:3,n:who,th:themes.map(t=>[t.name,t.reward||""]),i:sorted().map(x=>[x.t,x.done?1:0,x.doneAt||"",x.place||"",x.cap||"",x.note||"",idx.get(x.th)??0,x.sub||""])};
+  return location.origin+location.pathname+"#v="+LZString.compressToEncodedURIComponent(JSON.stringify(pack));
+}
+$("#share").addEventListener("click",async()=>{
+  if(!window.LZString){toast("잠시 후 다시 눌러 주세요.");return}
+  if(!items.length){toast("먼저 항목을 하나 이상 적어 주세요.");return}
+  const url=shareUrl(),title=$("#who").textContent+" 버킷리스트 100";
+  try{if(navigator.share){await navigator.share({title,url});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(url);toast("공유 링크를 복사했어요.")}catch(e){sheet(`<h2>공유 링크</h2><textarea readonly style="min-height:140px">${esc(url)}</textarea><div class="acts"><button class="b1" type="button" id="cX">닫기</button></div>`);$("#cX").onclick=close}
+});
+/* ---------- 백업 ---------- */
+const toData=b=>new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>res("");r.readAsDataURL(b)});
+$("#bkSave").addEventListener("click",async()=>{
+  toast("백업 파일 만드는 중…");
+  const photos={};for(const it of items)for(const p of it.photos||[]){const b=await pGet(p);if(b)photos[p]=await toData(b)}
+  const blob=new Blob([JSON.stringify({app:"bucket100",v:1,who,themes,items,photos,savedAt:new Date().toISOString()})],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`bucketlist-backup-${today()}.json`;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast("백업 파일을 저장했어요. ‘파일’ 앱에 보관해 두세요.",null,null,4000);
+});
+$("#bkLoad").addEventListener("change",async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  let d;try{d=JSON.parse(await f.text());if(d.app!=="bucket100"||!Array.isArray(d.items))throw 0}catch(_){toast("버킷리스트 백업 파일이 아니에요.");return}
+  sheet(`<h2>백업 불러오기</h2><p class="hint">지금 목록(${items.length}개)을 백업 파일의 목록(${d.items.length}개)으로 바꿀까요? 지금 내용은 사라져요.</p><div class="acts"><button class="b2" type="button" id="bX">취소</button><button class="b1" type="button" id="bOk">바꾸기</button></div>`);
+  $("#bX").onclick=close;
+  $("#bOk").onclick=async()=>{
+    for(const [k,v] of Object.entries(d.photos||{})){try{await pPut(k,await (await fetch(v)).blob())}catch(_){}}
+    items=d.items.slice(0,100);themes=Array.isArray(d.themes)&&d.themes.length?d.themes:themes;who=String(d.who||"");
+    try{localStorage.setItem(NKEY,who)}catch(_){}
+    $("#nameIn").value=who;curPg=0;save();close();toast("백업을 불러왔어요.");
+  };
+});
+$("#mine").addEventListener("click",()=>{history.replaceState(null,"",location.pathname);closeViewer();goLocal()});
+
+/* ---------- 시작 ---------- */
+function goLocal(){
+  mode="local";owner=true;
+  try{items=JSON.parse(localStorage.getItem(LKEY)||"[]")}catch(e){items=[]}
+  try{themes=JSON.parse(localStorage.getItem(TKEY)||"null")}catch(e){themes=null}
+  if(!Array.isArray(themes)||!themes.length)themes=DEF.map((name,k)=>({id:"t"+k+uid(),name,reward:""}));
+  items=items.map(x=>({sub:"",place:"",cap:"",note:"",photos:[],doneAt:"",...x}));
+  for(const it of sorted()){
+    const cnt=t=>items.filter(x=>x.th===t.id&&x!==it).length;
+    const cur=thOf(it.th);if(cur&&sorted().filter(x=>x.th===cur.id).indexOf(it)<9)continue;
+    let t=themes.find(t=>cnt(t)<9);
+    if(!t){t={id:"t"+uid(),name:"기타",reward:""};themes.push(t)}
+    it.th=t.id;
+  }
+  try{who=localStorage.getItem(NKEY)||""}catch(e){who=""}
+  $("#nameIn").value=who;save();
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
+  pKeys().then(keys=>{const used=new Set(items.flatMap(x=>x.photos||[]));keys.forEach(k=>{if(!used.has(k))pDel(k)})});
+}
+function goView(code){
+  try{
+    const p=JSON.parse(LZString.decompressFromEncodedURIComponent(code));
+    mode="view";owner=false;who=String(p.n||"").slice(0,20);curPg=0;
+    themes=(p.th||[]).slice(0,MAXT).map((t,k)=>({id:"v"+k,name:String(t[0]||""),reward:String(t[1]||"")}));
+    items=(p.i||[]).slice(0,100).map((r,k)=>({id:"i"+k,at:k,t:String(r[0]||""),done:!!r[1],doneAt:String(r[2]||""),place:String(r[3]||""),cap:String(r[4]||""),note:String(r[5]||""),th:"v"+(+r[6]||0),sub:String(r[7]||""),photos:[]}));
+    if(!themes.length){items.forEach((it,k)=>{const b=Math.floor(k/9);if(!themes[b])themes[b]={id:"v"+b,name:"버킷리스트 "+(b+1),reward:""};it.th="v"+b})}
+    render();
+  }catch(e){toast("공유 링크를 읽지 못했어요.");goLocal()}
+}
+function route(){
+  const h=location.hash;
+  if(h.startsWith("#v=")){
+    if(window.LZString)goView(h.slice(3));
+    else{let n=0;const w=setInterval(()=>{if(window.LZString){clearInterval(w);goView(h.slice(3))}else if(++n>50){clearInterval(w);toast("공유 링크를 읽지 못했어요.");goLocal()}},100)}
+  }else goLocal();
+}
+window.addEventListener("hashchange",route);
+route();
+}
+</script>
+</body>
+</html>
