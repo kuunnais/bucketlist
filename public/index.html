@@ -297,7 +297,7 @@ span.pi.blank{cursor:default}
 </style>
 <footer class="wrap" id="foot" style="color:var(--sub);font-size:12.5px;padding-bottom:40px;text-align:center">
   <div class="bk"><button type="button" id="bkSave">백업 파일 저장</button><label>백업 불러오기<input type="file" id="bkLoad" accept=".json,application/json"></label></div>
-  목록과 사진은 이 폰에만 저장돼요. 가끔 백업해두세요.<br>‘추천 받기’를 누르면 적은 항목 제목만 이름 없이 추천 통계에 쓰여요. 3명 이상이 적은 것만 다른 사람에게 보여요.
+  목록과 사진은 이 폰에만 저장돼요. 가끔 백업해두세요. 불러올 때 지금 목록과 합칠 수도 있어요.<br>‘추천 받기’를 누르면 적은 항목 제목만 이름 없이 추천 통계에 쓰여요. 3명 이상이 적은 것만 다른 사람에게 보여요.
 </footer>
 
 <style>
@@ -1295,10 +1295,32 @@ $("#bkSave").addEventListener("click",async()=>{
 $("#bkLoad").addEventListener("change",async e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
   let d;try{d=JSON.parse((await f.text()).replace(/^\uFEFF/,""));if(d.app!=="bucket100"||!Array.isArray(d.items))throw 0}catch(_){toast("버킷리스트 백업 파일이 아니에요.");return}
-  sheet(`<h2><span class="hlt">백업 불러오기</span></h2><p class="hint">지금 목록(${items.length}개)을 백업 파일의 목록(${d.items.length}개)으로 바꿀까요? 지금 내용은 사라져요.</p><div class="acts"><button class="b2" type="button" id="bX">취소</button><button class="b1" type="button" id="bOk">바꾸기</button></div>`);
+  const nk=t=>String(t||"").toLowerCase().replace(/\s+/g,"");
+  const have=new Set(items.map(x=>nk(x.t)));
+  const fresh=d.items.filter(x=>x&&x.t&&!have.has(nk(x.t)));
+  const room=Math.max(0,100-items.length),addN=Math.min(room,fresh.length);
+  sheet(`<h2><span class="hlt">백업 불러오기</span></h2>
+  <p class="hint">지금 이 폰 ${items.length}개 · 백업 파일 ${d.items.length}개</p>
+  <button class="big1" type="button" id="bMg"${items.length&&addN?"":" disabled"}>합치기</button>
+  <p class="hint">${items.length?(addN?`지금 목록은 그대로 두고, 없는 항목 ${addN}개만 뒤에 붙여요${fresh.length>addN?` (100개까지라 ${fresh.length-addN}개는 빠져요)`:""}`:"백업에 새로 붙일 항목이 없어요"):"지금 목록이 비어 있어요. 아래 ‘바꾸기’를 눌러 주세요"}</p>
+  <button class="b1" type="button" id="bOk" style="width:100%;background:none;color:var(--red);border:1.5px solid var(--red);box-shadow:none">백업으로 바꾸기</button>
+  <p class="hint">지금 이 폰의 ${items.length}개는 지워져요</p>
+  <div class="acts"><button class="b2" type="button" id="bX">취소</button></div>`);
   $("#bX").onclick=close;
+  const putPhotos=async keep=>{for(const [k,v] of Object.entries(d.photos||{})){if(keep&&!keep.has(k))continue;try{await pPut(k,await (await fetch(v)).blob())}catch(_){}}};
+  $("#bMg").onclick=async()=>{
+    const map={},bTh=Array.isArray(d.themes)?d.themes:[];
+    for(const t of bTh){const same=themes.find(x=>x.name===t.name);if(same)map[t.id]=same.id;else if(themes.length<MAXT){const id="t"+uid();themes.push({id,name:String(t.name||"").slice(0,20),reward:t.reward||""});map[t.id]=id}}
+    const spare=(themes.find(t=>t.name==="주제 없음")||themes[themes.length-1]).id;
+    const hasStar=items.some(x=>x.th===STAR);let base=Date.now();
+    const add=fresh.slice(0,addN).map((x,k)=>{let th=x.th===STAR?(hasStar?spare:STAR):(map[x.th]||spare);
+      return {sub:"",place:"",cap:"",note:"",doneAt:"",...x,id:uid()+k,th,pos:null,at:base+k,photos:Array.isArray(x.photos)?x.photos:[]}});
+    if(add.filter(x=>x.th===STAR).length>1)add.forEach((x,k)=>{if(x.th===STAR&&k!==add.findIndex(y=>y.th===STAR))x.th=spare});
+    await putPhotos(new Set(add.flatMap(x=>x.photos)));
+    items=[...items,...add];save();close();toast(`${add.length}개를 합쳤어요`);
+  };
   $("#bOk").onclick=async()=>{
-    for(const [k,v] of Object.entries(d.photos||{})){try{await pPut(k,await (await fetch(v)).blob())}catch(_){}}
+    await putPhotos(null);
     items=d.items.slice(0,100);themes=Array.isArray(d.themes)&&d.themes.length?d.themes:themes;who=String(d.who||"");if(d.goal){goal=String(d.goal);try{localStorage.setItem(GKEY,goal)}catch(_){}}
     try{localStorage.setItem(NKEY,who)}catch(_){}
     curPg=0;save();close();toast("백업을 불러왔어요.");
