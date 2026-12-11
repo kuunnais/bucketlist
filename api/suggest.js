@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { pipe, hasRedis } from "../lib/store.js";
 import { seedsFor } from "../lib/seeds.js";
 
-const MODEL = process.env.ANTHROPIC_MODEL || "claude-haiku-5-5";
+const MODELS = [...new Set([process.env.ANTHROPIC_MODEL, "claude-haiku-5-5", "claude-haiku-4-5"].filter(Boolean))];
 const MIN_PEOPLE = 3;          // 이만큼 서로 다른 사람이 적어야 '모두의 추천'에 보인다
 const PER_MIN = 8, PER_DAY = 80; // IP별 사용량 제한
 const COUNT = 6;
@@ -56,7 +56,7 @@ async function askClaude(theme, mine, pop) {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) return null;
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 9000);
+  const timer = setTimeout(() => ctrl.abort(), 12000);
   const sameTheme = mine.filter((x) => x.th === theme).map((x) => x.t);
   const others = mine.filter((x) => x.th !== theme).map((x) => x.t);
   const prompt = `당신은 버킷리스트 100 앱의 추천 도우미예요. 사용자가 '${theme}' 주제의 빈칸을 채우려고 해요.
@@ -79,14 +79,20 @@ ${pop.slice(0, 20).map((p) => `${p.t} (${p.n}명)`).join("\n") || "(아직 없�
 
 JSON만 출력하세요: {"items":[{"t":"...","sub":"...","pop":true 또는 false}]}`;
   try {
-    const r = await fetch((process.env.ANTHROPIC_BASE_URL || "https://api.anthropic.com") + "/v1/messages", {
-      method: "POST",
-      signal: ctrl.signal,
-      headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: MODEL, max_tokens: 700, messages: [{ role: "user", content: prompt }] }),
-    });
-    if (!r.ok) { console.error("anthropic", r.status, (await r.text()).slice(0, 300)); return null; }
-    const j = await r.json();
+    let j = null;
+    for (const model of MODELS) {
+      const r = await fetch((process.env.ANTHROPIC_BASE_URL || "https://api.anthropic.com") + "/v1/messages", {
+        method: "POST",
+        signal: ctrl.signal,
+        headers: { "x-api-key": apiKey.trim(), "anthropic-version": "2023-06-01", "content-type": "application/json" },
+        body: JSON.stringify({ model, max_tokens: 700, messages: [{ role: "user", content: prompt }] }),
+      });
+      if (r.ok) { j = await r.json(); break; }
+      const err = (await r.text()).slice(0, 300);
+      console.error("anthropic", model, r.status, err);
+      if (r.status !== 404 && !(r.status === 400 && /model/i.test(err))) return null; // 모델 문제가 아니면 중단
+    }
+    if (!j) return null;
     const text = (j.content || []).map((c) => c.text || "").join("");
     const m = text.match(/\{[\s\S]*\}/);
     if (!m) return null;
@@ -100,6 +106,7 @@ JSON만 출력하세요: {"items":[{"t":"...","sub":"...","pop":true 또는 fals
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
+  if (req.method === "GET") return res.status(200).json({ ok: true, aiKey: !!process.env.ANTHROPIC_API_KEY, stats: hasRedis });
   if (req.method !== "POST") return res.status(405).json({ error: "POST만 돼요" });
 
   let body = req.body;

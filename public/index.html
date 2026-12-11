@@ -8,11 +8,11 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="버킷리스트 100">
 <meta property="og:description" content="하고 싶은 100가지, 같이 구경해요 ✦">
-<meta property="og:image" content="https://kuunnais.github.io/bucketlist/og.jpg">
+<meta property="og:image" content="https://bucketlist-khaki.vercel.app/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta property="og:url" content="https://kuunnais.github.io/bucketlist/">
+<meta property="og:url" content="https://bucketlist-khaki.vercel.app/">
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="light only">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -819,7 +819,7 @@ function openAdd(thId){
       if(want!==th.id)return;sgTh=cur;
       if(!d.items.length){L.innerHTML=`<p class="sgm">지금은 추천할 게 없어요</p>`;return}
       L.innerHTML=d.items.map((x,k)=>`<button type="button" class="sgc" data-k="${k}"><b>${esc(x.t)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:""}${x.src==="pop"?`<i class="pop">${x.n}명이 적었어요</i>`:x.src==="ai"?`<i>✦ 추천</i>`:""}</button>`).join("")
-        +`<p class="sgm">누르면 바로 적혀요 · ${d.items.some(x=>x.src==="pop")?"다른 사람들 목록과 ":""}내 목록을 참고했어요</p>`;
+        +`<p class="sgm">누르면 바로 적혀요 · ${d.ai?`${d.items.some(x=>x.src==="pop")?"다른 사람들 목록과 ":""}내 목록을 참고했어요`:"지금은 AI 대신 기본 추천이에요"}</p>`;
       L.querySelectorAll(".sgc").forEach(c=>c.onclick=()=>{const x=d.items[+c.dataset.k];if(editId)show(null);
         if($("#aS").disabled){toast("100개를 모두 채웠어요!");return}
         $("#aT").value=x.t;$("#aS2").value=x.sub||"";go();$("#aT").blur();c.remove()});
@@ -836,7 +836,7 @@ async function suggest(theme){
   const r=await fetch("/api/suggest",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({theme,mine,cid:cidOf()})});
   let d={};try{d=await r.json()}catch(_){}
   if(!r.ok)throw new Error(d.error||"추천을 불러오지 못했어요");
-  return {items:Array.isArray(d.items)?d.items:[]};
+  return {items:Array.isArray(d.items)?d.items:[],ai:!!d.ai};
 }
 
 /* ---------- 항목 시트 ---------- */
@@ -1240,7 +1240,7 @@ function shareUrl(){
   const idx=new Map(themes.map((t,k)=>[t.id,k]));
   const pack={v:3,n:who,g:goal&&goal!==GDEF?goal:"",th:themes.map(t=>[t.name,t.reward||""]),i:sorted().map(x=>[x.t,x.done?1:0,x.doneAt||"",x.place||"",x.cap||"",x.note||"",idx.get(x.th)??0,x.sub||"",Number.isInteger(x.pos)?x.pos:"",x.tpl||"",x.showNo?1:0,x.showDate===false?0:1,x.th===STAR?1:0])};
   /* 진짜 웹 주소에서 열었으면 그 주소, 미리보기·파일 등에서 열었으면 공식 사이트 주소로 */
-  const SITE="https://kuunnais.github.io/bucketlist/";
+  const SITE="https://bucketlist-khaki.vercel.app/";
   const base=/^https?:$/.test(location.protocol)&&location.origin!=="null"?location.origin+location.pathname:SITE;
   return base+"#v="+LZString.compressToEncodedURIComponent(JSON.stringify(pack));
 }
@@ -1250,7 +1250,7 @@ const FB={apiKey:"AIzaSyD6_6e8QjDHOAhwFMpXXjsjV47iWAoQXxU",projectId:"bucketlist
 const FB_ON=()=>!!(FB.apiKey&&FB.projectId);
 const fbDoc=id=>`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/shares${id?"/"+id:""}`;
 const rid=()=>{const c="abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789",a=new Uint8Array(10);crypto.getRandomValues(a);return [...a].map(v=>c[v%c.length]).join("")};
-const siteBase=()=>/^https?:$/.test(location.protocol)&&location.origin!=="null"?location.origin+location.pathname:"https://kuunnais.github.io/bucketlist/";
+const siteBase=()=>/^https?:$/.test(location.protocol)&&location.origin!=="null"?location.origin+location.pathname:"https://bucketlist-khaki.vercel.app/";
 async function shortUrl(){
   const code=shareUrl().split("#v=")[1];
   let last=null;try{last=JSON.parse(localStorage.getItem("bucket100.share")||"null")}catch(_){}
